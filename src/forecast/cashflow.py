@@ -38,8 +38,14 @@ def _monthly_outflow(transactions: list[dict]):
         if not d:
             continue
         bucket[(d.year, d.month)] += abs(amt)
-    months = sorted(bucket)
-    series = [bucket[m] for m in months]
+    if not bucket:
+        return [], []
+    # Every calendar month from the first to the last, a month with no spend as 0,
+    # so position -12 really is the same month last year.
+    months = [min(bucket)]
+    while months[-1] < max(bucket):
+        months.append(_next_month(*months[-1]))
+    series = [bucket.get(m, 0.0) for m in months]
     return months, series
 
 

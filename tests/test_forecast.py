@@ -53,3 +53,13 @@ def test_forecast_month_labels_advance():
     res = forecast_cashflow(_monthly(6, start=(2023, 1)), horizon_months=2)
     months = [f["month"] for f in res["forecast"]]
     assert months == ["2023-07", "2023-08"]
+
+
+def test_months_without_spend_keep_lag12_aligned():
+    """A month with no spending is a zero, not a missing slot: otherwise lag-12
+    reaches back 13 calendar months and forecasts from the wrong season."""
+    txns = [t for t in _monthly(13, start=(2023, 1)) if not t["date"].startswith("2023-03")]
+    txns[1]["amount"] = -999.0  # Feb 2023, the month lag-12 should repeat
+    res = forecast_cashflow(txns)
+    assert res["forecast"][0] == {"month": "2024-02", "predicted_spend": 999.0}
+    assert res["history_months"] == 13
