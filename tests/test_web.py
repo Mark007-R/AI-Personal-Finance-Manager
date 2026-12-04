@@ -5,6 +5,7 @@ are scoped to the signed-in user and that nothing is written without a CSRF toke
 """
 from __future__ import annotations
 
+import os
 import re
 from datetime import date, timedelta
 
@@ -231,3 +232,10 @@ def test_tls_is_used_only_when_a_ca_bundle_is_configured(monkeypatch, ca, expect
         monkeypatch.delenv("DB_SSL_CA", raising=False)
     database.get_db_connection()
     assert {k: v for k, v in seen.items() if k.startswith("ssl")} == expected
+
+
+@pytest.mark.skipif(bool(os.getenv("SECRET_KEY")), reason="SECRET_KEY is set")
+def test_session_secret_has_no_known_default():
+    """Without SECRET_KEY the app must not fall back to a fixed, guessable key."""
+    assert webapp.app.secret_key != "your-secret-key"
+    assert len(webapp.app.secret_key) >= 32

@@ -22,7 +22,12 @@ from signup import signup_bp
 from src import insights
 
 app = Flask(__name__)
-app.secret_key = os.getenv('SECRET_KEY', 'your-secret-key')
+# A known fallback key would let anyone sign a session cookie for any user_id, so
+# without SECRET_KEY a random per-process key is used (sessions end on restart).
+app.secret_key = os.getenv('SECRET_KEY') or secrets.token_hex(32)
+if not os.getenv('SECRET_KEY'):
+    app.logger.warning('SECRET_KEY is not set; using a random key, so sign-ins '
+                       'will not survive a restart.')
 
 # The app is often embedded in a cross-site iframe (e.g. the Hugging Face Space
 # page). A default SameSite=Lax session cookie is dropped in that third-party
@@ -258,4 +263,4 @@ def not_found(_):
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()  # set FLASK_DEBUG=1 for the debugger; never on by default

@@ -127,7 +127,7 @@ Categories come from the champion categoriser plus whole-word hints for common I
 | UI | Flask web app · Streamlit ops dashboard |
 | Store | MySQL · Redis |
 | Packaging | Docker Compose |
-| Tests | 120 |
+| Tests | 124 |
 
 ---
 
