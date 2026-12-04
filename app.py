@@ -258,4 +258,4 @@ def not_found(_):
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()  # set FLASK_DEBUG=1 for the debugger; never on by default
